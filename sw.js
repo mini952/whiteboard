@@ -3,20 +3,23 @@
  * The cache is only a fallback when the network is unavailable.
  * GitHub API calls are left alone, so the plan is never served from this cache.
  */
-const CACHE = "whiteboard-shell-v1";
+const CACHE = "whiteboard-shell-v2";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
-  "./icon.png"
+  "./icon.png",
+  "./icon-192.png?v=2",
+  "./icon-512.png?v=2",
+  "./icon.png?v=2"
 ];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL).catch(() => {}))
+    caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))).catch(() => {}))
   );
 });
 

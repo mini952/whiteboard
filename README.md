@@ -1,6 +1,6 @@
 # Chief of Staff Whiteboard
 
-Glance-only Brave app for the Chief of Staff plan. Version 1.0.0.
+Glance-only Brave app for the Chief of Staff plan. Version 1.0.1.
 
 The app code is public. The plan is not. On open or reload, the app reads `plan.json` from the private repo `mini952/whiteboard-data` through the GitHub contents API, with the cache skipped.
 
