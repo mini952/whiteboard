@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chief of Staff Whiteboard</title>
+<meta name="theme-color" content="#f7f7f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Whiteboard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
+    });
+  }
+</script>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --subtle: #f3f2ee;
+    --border: #e4e2db;
+    --border-subtle: #eceae4;
+    --text: #1f1e1b;
+    --secondary: #6b6860;
+    --tertiary: #8d8a82;
+    --note: #f6f5f1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ecebe7; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text);
+  }
+  .window {
+    max-width: 1080px;
+    margin: 28px auto;
+    background: var(--bg);
+    border: 1px solid #dddcd6;
+    border-radius: 14px;
+    padding: 36px 40px 32px;
+  }
+  .app-name {
+    font-size: 13px;
+    color: var(--tertiary);
+    letter-spacing: 0.02em;
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-size: 28px;
+    line-height: 1.25;
+    font-weight: 650;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+  .updated {
+    font-size: 15px;
+    margin: 0 0 28px;
+  }
+  h2 {
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0 0 12px;
+  }
+  .priorities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .priority {
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .rank {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--tertiary);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .project {
+    font-size: 15px;
+    font-weight: 650;
+    margin-bottom: 3px;
+  }
+  .next {
+    font-size: 13px;
+    color: var(--secondary);
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .day {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px 14px;
+  }
+  .day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 10px;
+  }
+  .day-name { font-size: 20px; font-weight: 650; }
+  .day-date { font-size: 13px; color: var(--tertiary); }
+  .fixed {
+    margin: 12px 0 8px;
+    font-size: 13px;
+    color: var(--tertiary);
+    font-style: italic;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 10px;
+    padding: 8px 0;
+  }
+  .box {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border: 1.5px solid #c9c6bd;
+    border-radius: 50%;
+    background: #fff;
+    pointer-events: none;
+  }
+  .box.done {
+    background: #c9c6bd;
+    border-color: #b7b3a8;
+  }
+  .item.done .item-text { color: var(--secondary); }
+  .item-text { font-size: 15px; line-height: 1.35; }
+  .meta { font-size: 13px; color: var(--secondary); margin-top: 2px; }
+  .note {
+    background: var(--note);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .note strong { font-weight: 650; margin-right: 6px; }
+  .status {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--secondary);
+    background: var(--note);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 0 0 18px;
+  }
+  .key-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 8px;
+  }
+  .key-box p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--secondary);
+  }
+  .key-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .key-row input {
+    flex: 1 1 240px;
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .key-row button, .quiet-btn {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--subtle);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+  .quiet-btn {
+    font-size: 12px;
+    color: var(--tertiary);
+    background: transparent;
+    border-color: transparent;
+    padding: 4px 0;
+  }
+  .hidden { display: none; }
+  @media (max-width: 720px) {
+    .window { margin: 0; border-radius: 0; border-left: 0; border-right: 0; padding: 24px 18px 28px; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+  <main class="window">
+    <p class="app-name">Chief of Staff Whiteboard</p>
+    <div id="status" class="status hidden" role="status"></div>
+    <div id="board"></div>
+    <section id="key-box" class="key-box hidden">
+      <p>Paste the read-only key for the private plan. It stays in this browser only.</p>
+      <form id="key-form" class="key-row">
+        <input id="key-input" type="password" name="key" autocomplete="off" spellcheck="false" placeholder="Paste the read-only key" aria-label="Read-only key">
+        <button type="submit">Save key</button>
+      </form>
+    </section>
+    <div class="foot">
+      <button type="button" id="key-toggle" class="quiet-btn hidden">Key</button>
+    </div>
+  </main>
+  <script>
+    const KEY_STORE = "whiteboard-github-key";
+    const PLAN_STORE = "whiteboard-plan-cache";
+    const PLAN_URL = "https://api.github.com/repos/mini952/whiteboard-data/contents/plan.json";
+
+    const board = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const keyBox = document.getElementById("key-box");
+    const keyForm = document.getElementById("key-form");
+    const keyInput = document.getElementById("key-input");
+    const keyToggle = document.getElementById("key-toggle");
+
+    function readStore(name) {
+      try { return localStorage.getItem(name) || ""; } catch (e) { return ""; }
+    }
+    function writeStore(name, value) {
+      try {
+        if (value) localStorage.setItem(name, value);
+        else localStorage.removeItem(name);
+      } catch (e) { /* private mode */ }
+    }
+    function savedKey() { return readStore(KEY_STORE).trim(); }
+    function savedPlan() {
+      const raw = readStore(PLAN_STORE);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+
+    function esc(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function text(value) {
+      return typeof value === "string" ? value : (value == null ? "" : String(value));
+    }
+
+    function showStatus(message) {
+      if (!message) {
+        statusEl.textContent = "";
+        statusEl.classList.add("hidden");
+        return;
+      }
+      statusEl.textContent = message;
+      statusEl.classList.remove("hidden");
+    }
+
+    function setKeyBox(show) {
+      keyBox.classList.toggle("hidden", !show);
+      if (show) keyInput.value = "";
+    }
+
+    function renderPlan(plan) {
+      if (!plan || typeof plan !== "object") {
+        board.innerHTML = "";
+        return;
+      }
+      const title = text(plan.title);
+      const updated = text(plan.updated);
+      document.title = title ? title : "Chief of Staff Whiteboard";
+
+      const priorities = Array.isArray(plan.priorities) ? plan.priorities : [];
+      const days = Array.isArray(plan.days) ? plan.days : [];
+      const weekendNote = text(plan.weekendNote);
+      const generalNote = text(plan.generalNote);
+
+      let html = "";
+      if (title) html += "<h1>" + esc(title) + "</h1>";
+      if (updated) html += '<p class="updated">' + esc(updated) + "</p>";
+
+      if (priorities.length) {
+        html += "<h2>Top priorities</h2><section class=\"priorities\">";
+        priorities.forEach(function (p) {
+          p = p || {};
+          html += '<article class="priority">';
+          if (text(p.rank)) html += '<div class="rank">' + esc(p.rank) + "</div>";
+          if (text(p.project)) html += '<div class="project">' + esc(p.project) + "</div>";
+          if (text(p.next)) html += '<div class="next">' + esc(p.next) + "</div>";
+          html += "</article>";
+        });
+        html += "</section>";
+      }
+
+      if (days.length) {
+        html += "<h2>Plan</h2><section class=\"days\">";
+        days.forEach(function (day) {
+          day = day || {};
+          html += '<article class="day"><div class="day-head">';
+          html += '<div class="day-name">' + esc(text(day.day)) + "</div>";
+          html += '<div class="day-date">' + esc(text(day.date)) + "</div>";
+          html += "</div>";
+          if (text(day.fixed)) html += '<div class="fixed">' + esc(day.fixed) + "</div>";
+          const items = Array.isArray(day.items) ? day.items : [];
+          items.forEach(function (item) {
+            item = item || {};
+            const done = item.done === true;
+            html += '<div class="item' + (done ? " done" : "") + '">';
+            html += '<div class="box' + (done ? " done" : "") + '" aria-hidden="true"></div><div>';
+            html += '<div class="item-text">' + esc(text(item.text)) + "</div>";
+            if (text(item.meta)) html += '<div class="meta">' + esc(item.meta) + "</div>";
+            html += "</div></div>";
+          });
+          html += "</article>";
+        });
+        html += "</section>";
+      }
+
+      if (weekendNote) html += '<div class="note"><strong>Weekend note</strong>' + esc(weekendNote) + "</div>";
+      if (generalNote) html += '<div class="note"><strong>General note</strong>' + esc(generalNote) + "</div>";
+      board.innerHTML = html;
+    }
+
+    function decodeBase64(b64) {
+      const clean = String(b64 || "").replace(/\s/g, "");
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function readPlan(key) {
+      const res = await fetch(PLAN_URL, {
+        headers: {
+          Authorization: "Bearer " + key,
+          Accept: "application/vnd.github.raw+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        },
+        cache: "no-store"
+      });
+      if (res.status === 401 || res.status === 403) {
+        const err = new Error("key");
+        err.kind = "key";
+        throw err;
+      }
+      if (res.status === 404) {
+        const err = new Error("missing");
+        err.kind = "missing";
+        throw err;
+      }
+      if (!res.ok) {
+        const err = new Error("read");
+        err.kind = "read";
+        throw err;
+      }
+      const body = await res.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(body);
+      } catch (e) {
+        parsed = null;
+      }
+      if (parsed && typeof parsed === "object" && typeof parsed.content === "string" && parsed.encoding === "base64" && !parsed.title && !parsed.days) {
+        parsed = JSON.parse(decodeBase64(parsed.content));
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        const err = new Error("shape");
+        err.kind = "shape";
+        throw err;
+      }
+      return parsed;
+    }
+
+    function failMessage(kind, hasCopy) {
+      const kept = hasCopy ? " Showing the last plan this browser loaded." : "";
+      if (kind === "key") return "This key could not read the plan. Check the read-only key and try again." + kept;
+      if (kind === "missing") return "GitHub does not have a plan file yet." + kept;
+      if (kind === "shape") return "The plan file could not be read as a plan." + kept;
+      if (kind === "offline") return "Could not reach GitHub to load the plan." + kept;
+      return "Could not load the latest plan." + kept;
+    }
+
+    async function load() {
+      const key = savedKey();
+      const cached = savedPlan();
+      keyToggle.classList.toggle("hidden", !key);
+
+      if (!key) {
+        if (cached) renderPlan(cached);
+        else board.innerHTML = "";
+        showStatus("");
+        setKeyBox(true);
+        return;
+      }
+
+      setKeyBox(false);
+      try {
+        const plan = await readPlan(key);
+        writeStore(PLAN_STORE, JSON.stringify(plan));
+        renderPlan(plan);
+        showStatus("");
+      } catch (e) {
+        const kind = e && e.kind ? e.kind : "offline";
+        if (cached) renderPlan(cached);
+        else board.innerHTML = "";
+        showStatus(failMessage(kind, !!cached));
+        if (kind === "key") setKeyBox(true);
+      }
+    }
+
+    keyForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const value = keyInput.value.trim();
+      if (!value) return;
+      writeStore(KEY_STORE, value);
+      keyInput.value = "";
+      load();
+    });
+
+    keyToggle.addEventListener("click", function () {
+      const open = keyBox.classList.contains("hidden");
+      setKeyBox(open);
+    });
+
+    load();
+  </script>
+</body>
+</html>
