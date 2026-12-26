@@ -3,7 +3,7 @@
  * The cache is only a fallback when the network is unavailable.
  * GitHub API calls are left alone, so the plan is never served from this cache.
  */
-const CACHE = "whiteboard-shell-v2";
+const CACHE = "whiteboard-shell-v3";
 const SHELL = [
   "./",
   "./index.html",
@@ -11,9 +11,9 @@ const SHELL = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon.png",
-  "./icon-192.png?v=2",
-  "./icon-512.png?v=2",
-  "./icon.png?v=2"
+  "./icon-192.png?v=3",
+  "./icon-512.png?v=3",
+  "./icon.png?v=3"
 ];
 
 self.addEventListener("install", (event) => {
